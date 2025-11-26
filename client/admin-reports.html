@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Отчётность</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand">Books Review</a>
+
+    <nav class="main-nav">
+      <a href="/" id="catalogNav">Каталог</a>
+      <a href="/?section=topBooks" id="topBooksNav">Топ-10 книг</a>
+      <a href="/?section=topAuthors" id="topAuthorsNav">Топ-5 авторов</a>
+
+      <a href="/stores.html" id="navShops">Книжные магазины</a>
+
+      <a href="/admin.html" id="navAdmin" class="hidden">Управление книгами</a>
+      <a href="/admin-reports.html" id="navReports" class="hidden">Отчётность</a>
+      <a href="/profile.html" id="navCabinet" class="hidden">Мой кабинет</a>
+    </nav>
+
+    <div class="auth-nav">
+      <a id="loginLink" href="/login.html">Вход</a>
+      <a id="regLink" href="/register.html">Регистрация</a>
+      <a id="logoutLink" href="#" class="hidden">Выход</a>
+    </div>
+  </div>
+</header>
+
+
+<main class="page-wrap">
+<h2>Сводный отчёт</h2>
+
+<div id="summaryCards" class="summary-cards"></div>
+
+<div class="csv-wrapper">
+  <button id="downloadCsv" class="btn-orange">Скачать CSV</button>
+</div>
+
+<h3>Книги по жанрам</h3>
+<div class="card">
+  <canvas id="chartGenres" style="max-height: 360px;"></canvas>
+</div>
+
+<h3>Отзывы по дням</h3>
+<div class="card">
+  <canvas id="chartDailyReviews" style="max-height: 360px;"></canvas>
+</div>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/admin-reports.js"></script>
+<script src="/js/layout.js"></script>
+</body>
+</html>

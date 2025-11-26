@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Книга</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand">Books Review</a>
+
+    <nav class="main-nav">
+      <a href="/" id="catalogNav">Каталог</a>
+      <a href="/?section=topBooks" id="topBooksNav">Топ-10 книг</a>
+      <a href="/?section=topAuthors" id="topAuthorsNav">Топ-5 авторов</a>
+
+      <a href="/stores.html" id="navShops">Книжные магазины</a>
+
+      <a href="/admin.html" id="navAdmin" class="hidden">Управление книгами</a>
+      <a href="/admin-reports.html" id="navReports" class="hidden">Отчётность</a>
+      <a href="/profile.html" id="navCabinet" class="hidden">Мой кабинет</a>
+    </nav>
+
+    <div class="auth-nav">
+      <a id="loginLink" href="/login.html">Вход</a>
+      <a id="regLink" href="/register.html">Регистрация</a>
+      <a id="logoutLink" href="#" class="hidden">Выход</a>
+    </div>
+  </div>
+</header>
+
+
+<main class="page-wrap">
+<div id="book"></div>
+
+<section id="userBookBlock" class="card hidden">
+  <h3>Мой список</h3>
+  <div>
+    <label for="userBookStatus">Статус: </label>
+    <select id="userBookStatus">
+      <option value="want">Хочу прочитать</option>
+      <option value="reading">Читаю сейчас</option>
+      <option value="finished">Прочитано</option>
+    </select>
+  </div>
+  <div style="margin-top:8px;">
+    <button id="saveUserBookBtn" type="button">Сохранить в моём списке</button>
+    <button id="removeUserBookBtn" type="button" class="hidden">Удалить из списка</button>
+  </div>
+</section>
+
+<section id="addReview" class="card hidden">
+  <h3>Оставить отзыв</h3>
+  <div class="review-form">
+    <div class="row">
+      <label>Оценка</label>
+      <div id="ratingHearts" class="hearts" aria-label="Оценка от 1 до 5"></div>
+      <input type="hidden" id="rating" />
+    </div>
+    <div class="row">
+      <label for="review_text">Текст</label>
+      <textarea id="review_text" rows="4" placeholder="Поделитесь впечатлениями..."></textarea>
+    </div>
+    <button id="saveReviewBtn" type="button">Сохранить</button>
+  </div>
+</section>
+
+<h3>Отзывы</h3>
+<div id="reviews"></div>
+
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/book.js"></script>
+<script src="/js/reviews.js"></script>
+<script src="/js/layout.js"></script>
+</body>
+</html>
