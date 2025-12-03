@@ -12,9 +12,11 @@ router.get('/summary', async (req, res) => {
 
     const [[user]] = await pool.query(
       `SELECT user_id, username, email, registration_date, role
-       FROM users WHERE user_id = :user_id`,
+       FROM users
+       WHERE user_id = :user_id`,
       { user_id }
     );
+
     if (!user) {
       return res.status(404).json({ error: 'Пользователь не найден' });
     }
@@ -22,7 +24,7 @@ router.get('/summary', async (req, res) => {
     const [[reviewStats]] = await pool.query(
       `SELECT COUNT(*) AS reviews_count
        FROM reviews
-       WHERE user_id = :user_id AND status <> 'deleted'`,
+       WHERE user_id = :user_id`,
       { user_id }
     );
 
@@ -42,18 +44,21 @@ router.get('/summary', async (req, res) => {
     );
 
     const lists = { want: [], reading: [], finished: [] };
+
     for (const row of books) {
-      if (!lists[row.status]) lists[row.status] = [];
+      if (!lists[row.status]) {
+        lists[row.status] = [];
+      }
       lists[row.status].push(row);
     }
 
     const stats = {
-      reviews_count:  reviewStats.reviews_count || 0,
+      reviews_count: reviewStats?.reviews_count || 0,
       books_total: books.length,
       lists_counts: {
-        want:      lists.want.length,
-        reading:   lists.reading.length,
-        finished:  lists.finished.length
+        want:    lists.want.length,
+        reading: lists.reading.length,
+        finished: lists.finished.length
       }
     };
 

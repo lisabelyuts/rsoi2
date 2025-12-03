@@ -15,8 +15,8 @@ router.get('/top-books', async (req, res) => {
         b.book_id,
         b.title,
         b.publication_year,
-        ROUND(AVG(r.rating), 2) AS avg_rating,
-        COUNT(r.review_id)      AS reviews_count
+        ROUND(COALESCE(AVG(r.rating), 0), 2) AS avg_rating,
+        COALESCE(COUNT(r.review_id), 0)      AS reviews_count
       FROM books b
       LEFT JOIN reviews r ON r.book_id = b.book_id
       GROUP BY b.book_id
@@ -43,9 +43,9 @@ router.get('/top-authors', async (req, res) => {
       SELECT
         a.author_id,
         a.full_name,
-        COUNT(DISTINCT b.book_id)                              AS books_count,
-        COUNT(r.review_id)                                     AS reviews_count,
-        ROUND(AVG(r.rating), 2)                                AS avg_rating
+        COUNT(DISTINCT b.book_id)            AS books_count,
+        COUNT(r.review_id)                   AS reviews_count,
+        ROUND(COALESCE(AVG(r.rating), 0), 2) AS avg_rating
       FROM authors a
       JOIN book_authors ba ON ba.author_id = a.author_id
       JOIN books b        ON b.book_id = ba.book_id
@@ -74,16 +74,17 @@ router.get(
       const [[usersRow]] = await pool.query(
         'SELECT COUNT(*) AS users_count FROM users'
       );
+
       const [[booksRow]] = await pool.query(
         'SELECT COUNT(*) AS books_count FROM books'
       );
+
       const [[reviewsRow]] = await pool.query(
         `
         SELECT
-          COUNT(*)                AS reviews_count,
-          ROUND(AVG(rating), 2)   AS avg_rating
+          COUNT(*)              AS reviews_count,
+          ROUND(AVG(rating), 2) AS avg_rating
         FROM reviews
-        WHERE status = 'published'
         `
       );
 
@@ -109,27 +110,26 @@ router.get(
       const [[usersRow]] = await pool.query(
         'SELECT COUNT(*) AS users_count FROM users'
       );
+
       const [[booksRow]] = await pool.query(
         'SELECT COUNT(*) AS books_count FROM books'
       );
+
       const [[reviewsRow]] = await pool.query(
         `
         SELECT
-          COUNT(*)                AS reviews_count,
-          ROUND(AVG(rating), 2)   AS avg_rating
+          COUNT(*)              AS reviews_count,
+          ROUND(AVG(rating), 2) AS avg_rating
         FROM reviews
-        WHERE status = 'published'
         `
       );
 
-      const users   = usersRow?.users_count ?? 0;
-      const books   = booksRow?.books_count ?? 0;
-      const reviews = reviewsRow?.reviews_count ?? 0;
-      const avg     = reviewsRow?.avg_rating ?? '';
-
       const csv =
         'users_count,books_count,reviews_count,avg_rating\n' +
-        `${users},${books},${reviews},${avg}\n`;
+        `${usersRow?.users_count ?? 0},` +
+        `${booksRow?.books_count ?? 0},` +
+        `${reviewsRow?.reviews_count ?? 0},` +
+        `${reviewsRow?.avg_rating ?? ''}\n`;
 
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
@@ -166,9 +166,7 @@ router.get(
       res.json(rows);
     } catch (e) {
       console.error('[GET /api/reports/genres-stats] error:', e);
-      res
-        .status(500)
-        .json({ error: 'Не удалось получить статистику по жанрам' });
+      res.status(500).json({ error: 'Не удалось получить статистику по жанрам' });
     }
   }
 );
@@ -187,8 +185,7 @@ router.get(
           DATE(review_date) AS date,
           COUNT(*)          AS reviews_count
         FROM reviews
-        WHERE status = 'published'
-          AND review_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+        WHERE review_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
         GROUP BY DATE(review_date)
         ORDER BY DATE(review_date)
         `,
@@ -203,9 +200,7 @@ router.get(
       res.json(data);
     } catch (e) {
       console.error('[GET /api/reports/reviews-by-day] error:', e);
-      res
-        .status(500)
-        .json({ error: 'Не удалось получить статистику отзывов по дням' });
+      res.status(500).json({ error: 'Не удалось получить статистику отзывов по дням' });
     }
   }
 );
